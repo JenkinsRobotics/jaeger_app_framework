@@ -27,3 +27,16 @@
   uses per-instance configs and has no root-level config.yaml.
   Fix re-copied into demos/{app,jros,mochi}-demo/app/app.py so the
   demo suites stay in sync with the reference.
+
+
+### 0.1 patch (2026-06-14) — disabled-nodes skip
+- app/app.py: ``_start_nodes`` skips disabled [[node]] entries
+  entirely (no handle creation, no factory resolve). Lets a manifest
+  carry descriptive-only [[node]] entries with empty / planned
+  factory strings — declares the topology without forcing the
+  chassis to import code that isn't there. VoiceLLM caught this
+  in Phase C: it has descriptive [[node]] entries (orchestrator,
+  llm, tts, stt) that aren't chassis-supervised; the chassis was
+  rejecting the manifest because resolve_ref(planned_factory)
+  raised ImportError.
+- Re-copied into demos/{app,jros,mochi}-demo/app/app.py.
