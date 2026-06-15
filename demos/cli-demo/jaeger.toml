@@ -1,0 +1,37 @@
+# cli-demo — Jaeger app format manifest (format 0.1)
+#
+# ─────────────────────────────────────────────────────────────────
+#  PATTERN 0 — pure CLI tool (Jenkins Robotics standard, 2026-06-14)
+# ─────────────────────────────────────────────────────────────────
+#  Runs in a terminal. Closing the terminal quits the app. No GUI,
+#  no tray, no windows. The reference example for any CLI tool
+#  built on the chassis (Hermes-shaped, ollama-CLI-shaped,
+#  VoiceLLM-shaped).
+#
+# The chassis still gives you:
+#   * single-instance slot (a second `python main.py` refuses)
+#   * structural atexit teardown
+#   * signal handler routing through chassis shutdown
+#   * one log line announcing "this process is now <app-name>"
+
+[app]
+name = "cli-demo"
+version = "0.1.0"
+requires_framework = ">=0.1"
+mode = "fused"                # single process
+event_loop = "none"           # caller drives the loop (the REPL)
+ui = "tui"                    # terminal print/input
+single_instance = true        # second launch refuses with running PID
+autostart = false             # CLI tools don't autostart at login
+shell_quits_core = true       # close terminal = quit (Pattern 0 rule)
+config = ""                   # no chassis-loaded config
+
+[bus]
+backend = "inproc"
+
+# No [[node]] entries — the chat loop calls into the app's own
+# functions directly. A real Pattern 0 app that wants chassis-
+# supervised subprocess workers (e.g. a model loader) can add them
+# here with backend = "subprocess" or "thread".
+
+# No [[surface]] entries — Pattern 0 has no GUI surfaces.

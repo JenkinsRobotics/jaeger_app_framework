@@ -1,10 +1,28 @@
-# App Demo
+# app-demo — Pattern 1 + Tray reference
 
-The Jaeger app format, runnable. Three nodes (two threads, one
-**subprocess**) on a ZMQ bus, supervised with systemd-style restart
-policy, under a single-Dock-icon PySide6 shell — built entirely from
+The Jaeger app format Pattern 1 + Tray standard, runnable.
+Single-Dock-icon PySide6 app, menu bar persists when you close the
+main window, tray icon in the system menu bar as the always-on
+indicator. Same shape as Affinity, Spotify, Slack, ChatGPT desktop.
+
+**Use this as the template for any new GUI app.**
+
+Inside: three nodes (two threads, one **subprocess**) on a ZMQ bus,
+supervised with systemd-style restart policy — built entirely from
 `jaeger.toml` + `config.yaml` + `nodes/` + `surfaces/` on the chassis
 copy in `app/`.
+
+## The pattern, walked
+
+1. Launch — main window opens AND tray icon appears in the menu bar
+2. Close the main window — window goes away, **tray icon stays**
+3. Click tray → "Show / raise window" — main window reopens, same
+   process, same supervisor table, same bus state
+4. Tray → "Quit" (or Cmd+Q) — everything dies together: windows,
+   motor subprocess, broker, slot file released
+
+The flag that makes this work: `shell_quits_core = false` in
+`jaeger.toml`. The chassis wires it to `QApplication.setQuitOnLastWindowClosed(False)`.
 
 ## Run it
 

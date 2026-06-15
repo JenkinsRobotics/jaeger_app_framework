@@ -1,15 +1,33 @@
-# App Demo — the app manifest (format 0.1).
-# Structure lives here; behavior knobs live in config.yaml.
+# app-demo — Jaeger app format manifest (format 0.1)
+#
+# ─────────────────────────────────────────────────────────────────
+#  PATTERN 1 + TRAY (Jenkins Robotics standard, 2026-06-14)
+# ─────────────────────────────────────────────────────────────────
+#  macOS-native Qt app: menu bar persists when the main window
+#  closes; tray icon is the always-on indicator; Cmd+Q is the real
+#  quit. Same shape as Affinity, Spotify, Slack, ChatGPT desktop.
+#  The reference implementation for any GUI app on the chassis.
+#
+# Walk it:
+#   * Launch — main window opens AND tray icon appears in menu bar
+#   * Close main window — window goes away, tray icon stays
+#   * Click tray → "Show / raise window" → main window reopens
+#     (no cold start; same process, same supervisor table, same bus)
+#   * Tray → "Quit" — everything dies together: windows, motor
+#     subprocess, broker, slot file released
 
 [app]
 name = "app-demo"
 version = "0.1.0"
 requires_framework = ">=0.1"
-mode = "fused"
-event_loop = "qt"
+mode = "fused"                 # single process, all windows in-shell
+event_loop = "qt"              # chassis owns QApplication.exec()
 ui = "pyside6"
-single_instance = true
-shell_quits_core = true        # closing the main window quits everything
+single_instance = true         # one Dock icon, second launch refuses
+autostart = false              # add to Login Items if you want it
+shell_quits_core = false       # PATTERN 1: close window keeps app
+                               # alive; menu bar + tray persist;
+                               # Cmd+Q (or tray Quit) really quits
 config = "config.yaml"
 
 [bus]
@@ -47,9 +65,10 @@ config_key = "motor"
 
 [[surface]]
 id = "main_window"
-main = true
+main = true                    # the chassis blocks on its event loop
 factory = "surfaces.main_window:make_surface"
 
 [[surface]]
 id = "tray"
-factory = "surfaces.tray:make_surface"
+factory = "surfaces.tray:make_surface"   # persistent menu-bar icon
+                                         # — Show window, Quit
