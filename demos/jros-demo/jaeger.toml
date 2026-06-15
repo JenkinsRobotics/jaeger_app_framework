@@ -1,0 +1,77 @@
+# JROS Demo — JROS's shape, expressed in the app format.
+# The manifest IS the four-tier model: tier 1 = the agent (identity,
+# restart=never — crash it and it's gone, per the daemon brief),
+# tier 3 = hardware/software nodes (restartable like Mochi), tier 4 =
+# the surfaces below.
+
+[app]
+name = "jros-demo"
+version = "0.1.0"
+requires_framework = ">=0.1"
+mode = "fused"             # real JROS targets "split" (daemon core +
+event_loop = "qt"          # shell) once the daemon-arch plan lands
+ui = "pyside6"
+single_instance = true
+shell_quits_core = true
+config = "config.yaml"
+
+[bus]
+backend = "zmq"
+xsub = "tcp://127.0.0.1:7783"   # distinct ports — both demos can run
+xpub = "tcp://127.0.0.1:7784"   # at once
+
+# ── Tier 1: the agentic agent — A NODE LIKE EVERYTHING ELSE, but
+#    tier 1 and restart=never (identity is not respawnable) ─────────
+
+[[node]]
+id = "agent"
+tier = 1
+backend = "thread"
+factory = "agent.loop.agent:make_node"
+restart = "never"
+config_key = "agent"
+
+# ── Tier 3: nodes/<category>/ — the ROS 2-inspired tree ────────────
+
+[[node]]
+id = "animation"
+tier = 3
+backend = "thread"
+factory = "nodes.software.animation_sim:make_node"
+restart = "on_failure"
+config_key = "animation"
+
+[[node]]
+id = "voice"
+tier = 3
+backend = "thread"
+factory = "nodes.software.voice_sim:make_node"
+restart = "on_failure"
+config_key = "voice"
+
+[[node]]
+id = "led"
+tier = 3
+backend = "thread"
+factory = "nodes.hardware.led_sim:make_node"
+restart = "on_failure"
+config_key = "led"
+
+[[node]]
+id = "motor"
+tier = 3
+backend = "subprocess"     # crash-isolated, like the real MC01 node
+module = "nodes.hardware.motor_sim"
+restart = "on_failure"
+config_key = "motor"
+
+# ── Tier 4: surfaces — ONE shell process, windows are its objects ──
+
+[[surface]]
+id = "main_window"
+main = true
+factory = "surfaces.main_window:make_surface"
+
+[[surface]]
+id = "tray"
+factory = "surfaces.tray:make_surface"

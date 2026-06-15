@@ -1,5 +1,18 @@
 # CHANGELOG — Jaeger app format
 
+## format 0.1 — layout + behavior pass (2026-06-14)
+- **Messages move to `core/`.** The per-app registry now lives at
+  `core/messages.py` (`from core.messages import MESSAGES`), not at the
+  repo root. `core/` becomes a standard app folder — it always holds
+  `messages.py`, plus optional shared services (memory, safety, models).
+  Applied to the chassis spec, the template, and all three demos.
+- **Disabled nodes are registered, not skipped.** `enabled = false`
+  nodes now appear in the supervisor table as `off` and are startable by
+  hand (the config-driven enable/disable model). Thread-node factories
+  resolve lazily (at start, not boot), so a disabled or descriptive-only
+  `[[node]]` never forces its factory to import. (Previously the chassis
+  skipped disabled nodes entirely, which made them invisible to `ls()`.)
+
 ## format 0.1 — 2026-06-12
 - Initial format: chassis (app.py, node.py, supervisor.py, manifest.py, config.py, bus/, surfaces.py, health.py, logging.py, child.py), conformance tests, demo app.
 

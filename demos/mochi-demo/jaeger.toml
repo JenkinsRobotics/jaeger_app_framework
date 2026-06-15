@@ -1,0 +1,48 @@
+# Mochi Demo — Mochi's shape on the app format.
+# Mochi's defining patterns, formatted: the renderer as a
+# crash-isolated SUBPROCESS (Mochi spawns every plugin), and
+# config-driven enable/disable (the llm peer ships enabled=false —
+# it appears in the node table as "off" and can be started by hand,
+# exactly Mochi's plugins: enabled: flag made supervisable).
+
+[app]
+name = "mochi-demo"
+version = "0.1.0"
+requires_framework = ">=0.1"
+mode = "fused"
+event_loop = "qt"
+ui = "pyside6"
+single_instance = true
+shell_quits_core = true
+config = "config.yaml"
+
+[bus]
+backend = "zmq"                 # the broker topology Mochi proved
+xsub = "tcp://127.0.0.1:7785"   # distinct ports — all three demos
+xpub = "tcp://127.0.0.1:7786"   # can run at once
+
+[[node]]
+id = "animation"
+tier = 3
+backend = "subprocess"          # Mochi's model: renderer in its own
+module = "nodes.software.animation"   # process, crash-isolated
+restart = "on_failure"
+config_key = "animation"
+
+[[node]]
+id = "llm"
+tier = 3
+backend = "thread"
+factory = "agent.llm.node:make_node"
+restart = "on_failure"
+enabled = false                 # Mochi's enabled: false — visible in
+config_key = "llm"              # the table as "off", startable by hand
+
+[[surface]]
+id = "companion"
+main = true
+factory = "surfaces.companion:make_surface"
+
+[[surface]]
+id = "tray"
+factory = "surfaces.tray:make_surface"

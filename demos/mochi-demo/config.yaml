@@ -1,0 +1,9 @@
+# Mochi Demo — behavior knobs (structure lives in jaeger.toml)
+
+animation:
+  fps: 12          # frame rate of the virtual display
+  width: 32        # pixels
+  height: 16
+  brightness: 1.0  # 0..1, also live-settable from the GUI
+
+llm: {}

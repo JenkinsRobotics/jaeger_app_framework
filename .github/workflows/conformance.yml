@@ -1,0 +1,46 @@
+# Conformance CI — the format's contract, enforced on every push/PR.
+# NOTE: this repo is local-only today; the workflow is authored and
+# YAML-validated but has not executed on a runner yet. It goes live
+# the day the repo gets a GitHub remote.
+
+name: conformance
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install (everything, from pyproject)
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Conformance suite (reference chassis)
+        run: pytest tests/ -q
+
+      - name: app-demo suite
+        working-directory: demos/app-demo
+        run: pytest tests/ -q
+
+      - name: jros-demo suite
+        working-directory: demos/jros-demo
+        run: pytest tests/ -q
+
+      - name: mochi-demo suite
+        working-directory: demos/mochi-demo
+        run: pytest tests/ -q

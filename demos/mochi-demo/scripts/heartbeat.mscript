@@ -1,0 +1,6 @@
+# A calmer one.
+mode pulse
+wait 6
+mode off
+wait 2
+loop

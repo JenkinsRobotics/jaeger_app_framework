@@ -1,0 +1,55 @@
+# App Demo — the app manifest (format 0.1).
+# Structure lives here; behavior knobs live in config.yaml.
+
+[app]
+name = "app-demo"
+version = "0.1.0"
+requires_framework = ">=0.1"
+mode = "fused"
+event_loop = "qt"
+ui = "pyside6"
+single_instance = true
+shell_quits_core = true        # closing the main window quits everything
+config = "config.yaml"
+
+[bus]
+backend = "zmq"                # required: the motor node is a subprocess
+xsub = "tcp://127.0.0.1:7781"
+xpub = "tcp://127.0.0.1:7782"
+
+# ── nodes: ROS 2-inspired tree — nodes/<category>/<node> ──────────
+
+[[node]]
+id = "pulse"
+tier = 3
+backend = "thread"
+factory = "nodes.software.pulse:make_node"
+restart = "on_failure"
+config_key = "pulse"
+
+[[node]]
+id = "ledsim"
+tier = 3
+backend = "thread"
+factory = "nodes.software.ledsim:make_node"
+restart = "on_failure"
+config_key = "ledsim"
+
+[[node]]
+id = "motor"
+tier = 3
+backend = "subprocess"         # crash-isolated, like a real limb controller
+module = "nodes.hardware.motor_sim"
+restart = "on_failure"         # die → backoff → restart, visibly
+config_key = "motor"
+
+# ── surfaces: ONE shell process, windows are objects inside it ─────
+
+[[surface]]
+id = "main_window"
+main = true
+factory = "surfaces.main_window:make_surface"
+
+[[surface]]
+id = "tray"
+factory = "surfaces.tray:make_surface"

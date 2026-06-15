@@ -1,0 +1,32 @@
+# Environment manifest for the framework repo (spec: docs/JAEGER_APP_FORMAT.md).
+#
+# NOTE the wheel is intentionally EMPTY (bypass-selection below): the
+# format is distributed by COPY — nothing ever imports this repo's
+# chassis from site-packages. `pip install -e ".[dev]"` exists to give
+# fresh clones / CI / new machines a one-command, machine-readable
+# environment, not to make `app` importable. Each demo (and each real
+# app) resolves `import app` to ITS OWN copy via its directory.
+
+[project]
+name = "jaeger-framework"
+version = "0.1.0"
+description = "Jaeger app format — spec + reference chassis + conformance tests + demos"
+requires-python = ">=3.11"     # chassis uses stdlib tomllib (3.11+)
+license = {text = "Apache-2.0"}
+dependencies = [
+  "pyyaml>=6.0",               # the chassis's ONLY hard runtime dep
+]
+
+[project.optional-dependencies]
+zmq  = ["pyzmq>=25"]                       # ZMQ bus backend ([bus] backend="zmq")
+demo = ["pyside6>=6.5", "pyzmq>=25"]       # GUI shell + bus — run the demos
+dev  = ["pytest>=7", "ruff>=0.4", "pyside6>=6.5", "pyzmq>=25"]
+# (a `binary` group with msgspec arrives WITH the binary topic codec —
+#  not before; no deps ahead of the code that imports them.)
+
+[build-system]
+requires = ["hatchling>=1.19"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true        # empty wheel on purpose — see NOTE above

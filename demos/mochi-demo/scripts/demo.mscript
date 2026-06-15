@@ -1,0 +1,11 @@
+# MochiScript mini — the Library's TYPE=mscripts, three verbs:
+#   mode <name> | wait <seconds> | loop
+mode rainbow
+wait 3
+mode scanner
+wait 3
+mode pulse
+wait 3
+mode sparkle
+wait 2
+loop

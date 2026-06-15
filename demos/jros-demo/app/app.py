@@ -193,21 +193,23 @@ class JaegerApp:
     def _start_nodes(self) -> None:
         self.supervisor = Supervisor(health=self.health, bus=self.bus)
         for node_spec in self.spec.nodes:
-            # Skip disabled nodes entirely — no handle, no factory
-            # resolve. This lets a manifest carry descriptive-only
-            # [[node]] entries (declaring topology without requiring
-            # the chassis to import the factories).
-            if not node_spec.enabled:
-                continue
+            # Register EVERY node, enabled or not. A disabled node appears
+            # in the table as "off" and can be started by hand — the
+            # config-driven enable/disable model (e.g. a plugin that ships
+            # off). Factories resolve LAZILY (only when a node is actually
+            # started — see _make_handle), so a disabled or
+            # descriptive-only [[node]] never forces the chassis to import
+            # its factory at boot.
             self.supervisor.add(self._make_handle(node_spec))
-        self.supervisor.start_all()
+        self.supervisor.start_all()   # starts enabled nodes only
 
     def _make_handle(self, node_spec: NodeSpec):
         cfg = slice_for(self.config, node_spec.config_key)
         if node_spec.backend == "thread":
-            factory_fn = resolve_ref(node_spec.factory)
-
-            def factory(fn=factory_fn, spec=node_spec, cfg=cfg):
+            def factory(spec=node_spec, cfg=cfg):
+                # Resolve at start, never at boot — so a disabled or
+                # descriptive-only node never imports its factory module.
+                fn = resolve_ref(spec.factory)
                 return fn(self.bus, {**spec.args, **cfg})
 
             return ThreadHandle(node_spec, factory)

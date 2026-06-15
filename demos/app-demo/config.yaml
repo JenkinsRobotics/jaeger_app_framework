@@ -1,0 +1,12 @@
+# App Demo — behavior knobs (structure lives in jaeger.toml)
+
+pulse:
+  rate_hz: 10        # fake-sensor publish rate
+  period_s: 4.0      # one full sine sweep
+
+ledsim:
+  refresh_s: 1.0
+
+motor:
+  max_run_s: 2.0     # auto-neutralize, the firmware-clamp habit
+  telemetry_hz: 5

@@ -1,0 +1,16 @@
+# WHERE A ROBOT LIVES in the format — stand-in for the real, shipped
+# JROS/jaeger_os/hardware/packages/jp01/topology.yaml (msgspec-
+# validated; every controller simulated:true until live-walked).
+# Abridged here to show the slot, not to be loaded.
+
+package: jp01
+requires_framework: ">=0.6"
+
+controllers:
+  mc01:   {node: motor,  simulated: true}   # ESP32 — MJ/MM brackets
+  avc01:  {node: light,  simulated: true}   # Teensy — MN/FN, MM/BM/FM
+  vcc01:  {node: vision, simulated: true}   # Jetson — ZMQ + UDP video
+
+safety:
+  estop_scope: [mc01]
+  firmware_watchdog_required: true

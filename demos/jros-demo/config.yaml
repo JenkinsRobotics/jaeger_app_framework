@@ -1,0 +1,17 @@
+# JROS Demo — behavior knobs (structure lives in jaeger.toml)
+
+agent:
+  persona: "Lilith-demo"
+  thinking_delay_s: 0.6     # fake "LLM latency" so the avatar visibly thinks
+
+animation:
+  refresh_s: 0.5
+
+voice: {}
+
+led:
+  refresh_s: 1.0
+
+motor:
+  max_run_s: 2.0            # auto-neutralize (the MC01 firmware clamp)
+  telemetry_hz: 5
