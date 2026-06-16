@@ -1,0 +1,32 @@
+# chat-demo — simple agentic chat app.
+
+[app]
+name = "chat-demo"
+version = "0.1.0"
+requires_framework = ">=0.1"
+mode = "fused"
+event_loop = "qt"
+ui = "pyside6"
+single_instance = true
+shell_quits_core = true
+config = "config.yaml"
+
+[bus]
+backend = "zmq"
+xsub = "tcp://127.0.0.1:7795"
+xpub = "tcp://127.0.0.1:7796"
+
+# Tier 1: the agent — the CORE (main-thread init, identity-critical, not
+# supervised). The format's host/core role.
+[core]
+factory = "agent.loop.agent:make_core"
+config_key = "agent"
+
+[[surface]]
+id = "main_window"
+main = true
+factory = "surfaces.main_window:make_surface"
+
+[[surface]]
+id = "tray"
+factory = "surfaces.tray:make_surface"

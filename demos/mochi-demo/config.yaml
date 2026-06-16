@@ -6,4 +6,6 @@ animation:
   height: 16
   brightness: 1.0  # 0..1, also live-settable from the GUI
 
-llm: {}
+agent:
+  persona: Mochi-demo
+  thinking_delay_s: 0.05

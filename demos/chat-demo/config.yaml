@@ -1,0 +1,7 @@
+# chat-demo behavior knobs
+
+agent:
+  persona: Mochi-chat
+  adapter: mock
+  openai_model: gpt-4.1-mini
+  thinking_delay_s: 0.05

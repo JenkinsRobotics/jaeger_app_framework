@@ -21,6 +21,15 @@ backend = "zmq"                # required: the device node is a subprocess
 xsub = "tcp://127.0.0.1:7781"
 xpub = "tcp://127.0.0.1:7782"
 
+# ── core: the Tier-1 host/core (optional). Built on the MAIN thread,
+#    before nodes/surfaces; identity-critical, not supervised. Use it for a
+#    heavy in-process brain (a local model). Delete it (file + this entry)
+#    if your app has no main-thread core. ──────────────────────────────
+
+[core]
+factory = "core.core:make_core"
+config_key = "core"
+
 # ── nodes: ROS 2-inspired tree — nodes/<category>/<node> ──────────
 
 [[node]]

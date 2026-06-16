@@ -65,7 +65,9 @@ tray — no orphaned processes, ever.
    (keep `make_node`/`module` wiring), and update `core/messages.py` with
    your `/act` + `/sense` dataclasses (each needs a `topic`).
 3. **Rewire the surfaces** in `surfaces/` to your telemetry and controls;
-   keep the supervisor table — it works for any app.
+   keep the supervisor table — it works for any app. Keep reusable
+   product logic in nodes, `core/`, `agent/`, or pure services;
+   surfaces are replaceable toolkit shells.
 4. **Edit `site/index.html`** — fill in the `PROJECT` / `your-org/your-repo`
    placeholders (the `<style>` block is the shared design system; leave it).
 5. Keep the conformance suite green: `pytest tests/ -q`.

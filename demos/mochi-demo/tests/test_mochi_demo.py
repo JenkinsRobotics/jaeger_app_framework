@@ -1,6 +1,6 @@
 """Mochi demo, headless: frames from the subprocess renderer over the
 broker, mode switching, the MochiScript-mini player, brightness,
-enabled=false → manual start, and a supervised renderer restart.
+the baseline agent, and a supervised renderer restart.
 
 Run from demos/mochi-demo/:  ../../.venv/bin/python -m pytest tests/ -q
 """
@@ -16,6 +16,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from app import JaegerApp  # noqa: E402
 from core.messages import (  # noqa: E402
     MESSAGES,
+    ChatMessage,
+    ChatReply,
     DisplayConfig,
     ModeCommand,
     ScriptCommand,
@@ -39,7 +41,9 @@ def test_frames_modes_script_brightness_disable_and_restart():
     app.boot()
     try:
         frames: list = []
+        replies: list[ChatReply] = []
         app.bus.subscribe("/sense/frame", frames.append)
+        app.bus.subscribe("/sense/chat_reply", replies.append)
 
         # The subprocess renderer streams frames over the broker.
         assert _wait_for(lambda: len(frames) >= 5, timeout_s=10.0)
@@ -66,14 +70,14 @@ def test_frames_modes_script_brightness_disable_and_restart():
             and not any(frames[-1].pixels), timeout_s=8.0)
         app.bus.publish(DisplayConfig(brightness=1.0))
 
-        # enabled=false (Mochi's plugins flag): visible, off, startable.
-        rows = {r["id"]: r for r in app.supervisor.ls()}
-        assert rows["llm"]["state"] == "off"
-        app.supervisor.start("llm")
-        assert _wait_for(
-            lambda: {r["id"]: r for r in app.supervisor.ls()}
-            ["llm"]["state"] == "running")
-        app.supervisor.stop("llm")
+        # Baseline agent: it's the Tier-1 CORE (not a supervised node).
+        assert app.core is not None
+        app.bus.publish(ChatMessage(text="I am sad today"))
+        assert _wait_for(lambda: replies and replies[-1].emotion == "sad")
+        assert _wait_for(lambda: frames and frames[-1].mode == "pulse")
+        app.bus.publish(ChatMessage(text="happy"))
+        assert _wait_for(lambda: replies and replies[-1].emotion == "happy")
+        assert _wait_for(lambda: frames and frames[-1].mode == "sparkle")
 
         # Supervised renderer restart: new process, frames resume.
         first_pid = app.supervisor.diagnose("animation")["health"].get("pid")

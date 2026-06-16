@@ -3,6 +3,13 @@
 The minimal Jaeger app format example for a **CLI tool**. About 80 lines
 of glue on top of the chassis.
 
+## Shell/core boundary
+
+Pattern 0 has no GUI, but the same rule applies. `main.py` is the shell:
+argument parsing, boot, REPL loop, and shutdown. Reusable behavior belongs
+in `core/`, `nodes/`, or the chassis. That keeps a future TUI, GUI, daemon,
+or script wrapper from inheriting terminal-specific logic.
+
 ## What it demonstrates
 
 The Jenkins Robotics App Standard's Pattern 0:

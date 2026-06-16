@@ -1,5 +1,19 @@
 # CHANGELOG — Jaeger app format
 
+## format 0.1 — Tier-1 `core` role (2026-06-15)
+- **New runtime role: `[core]`.** A heavy, identity-critical, in-process core
+  (a local model / agent brain) that **initializes on the OS main thread**,
+  before nodes/surfaces, and is **not supervised** (no restart). Adds
+  `app/core.py` (`Core` ABC + `CoreMainThreadError`, main-thread-init
+  assertion), a `[core]` manifest section (`app/manifest.py:CoreSpec`), and an
+  `init_core` boot phase between the bus and nodes (`app/app.py`); `core.stop()`
+  runs before the bus closes. Optional → existing apps/manifests are unchanged.
+  Conformance (`tests/test_app_format.py`) asserts main-thread init, boot order
+  (core before nodes), and that a core is not a supervised node. The template
+  ships an example `core/core.py`; the **jros / mochi / chat** demos move their
+  stubbed tier-1 agent from a `[[node]]` to a `[core]` — matching real JROS
+  (`jaeger_os/core/host.py`). Rationale: `docs/TIER1_HOST_CORE.md`; spec §4a.
+
 ## format 0.1 — layout + behavior pass (2026-06-14)
 - **Messages move to `core/`.** The per-app registry now lives at
   `core/messages.py` (`from core.messages import MESSAGES`), not at the

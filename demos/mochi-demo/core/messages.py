@@ -47,11 +47,45 @@ class DisplayConfig:
     topic: str = "/act/display"
 
 
+@dataclass
+class ChatMessage:
+    """Text entering the Mochi agent."""
+    text: str = ""
+    topic: str = "/act/chat"
+
+
+@dataclass
+class ChatReply:
+    """Agent reply. Surfaces may render it, but do not own the logic."""
+    text: str = ""
+    emotion: str = "calm"
+    topic: str = "/sense/chat_reply"
+
+
+@dataclass
+class AgentState:
+    """Agent state for surfaces and animation sync."""
+    state: str = "idle"      # idle | thinking | error
+    emotion: str = "calm"
+    topic: str = "/sense/agent_state"
+
+
+@dataclass
+class EmotionCommand:
+    """Agent -> renderer: emotional intent, not pixels."""
+    emotion: str = "calm"    # happy | sad | angry | curious | calm | off
+    intensity: float = 0.8
+    topic: str = "/act/emotion"
+
+
 MESSAGES = MessageRegistry()
 MESSAGES.register_all([
     Frame, ModeCommand, ScriptCommand, DisplayConfig,
+    ChatMessage, ChatReply, AgentState, EmotionCommand,
     NodeHealth, LogLine,
 ])
 
-__all__ = ["MESSAGES", "Frame", "ModeCommand", "ScriptCommand",
-           "DisplayConfig"]
+__all__ = [
+    "MESSAGES", "Frame", "ModeCommand", "ScriptCommand", "DisplayConfig",
+    "ChatMessage", "ChatReply", "AgentState", "EmotionCommand",
+]

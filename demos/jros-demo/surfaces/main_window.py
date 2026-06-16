@@ -64,7 +64,7 @@ class MainWindow(QMainWindow):
         avatar_box.setLayout(ab)
         left.addWidget(avatar_box)
 
-        chat_box = QGroupBox("Chat with Lilith-demo (tier-1 agent node)")
+        chat_box = QGroupBox("Chat with Lilith-demo (tier-1 agent core)")
         cb = QVBoxLayout()
         self.chat_view = QTextEdit()
         self.chat_view.setReadOnly(True)

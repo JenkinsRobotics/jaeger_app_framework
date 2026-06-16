@@ -28,7 +28,9 @@ demos/jros-demo/            ⭐ JROS's shape: tier-1 agent (chat with
                                nodes/ core/ hardware/
 demos/mochi-demo/           ⭐ Mochi's shape: FrameNode renderer
                                subprocess, Library + MochiScript,
-                               mini window, enabled=false plugins
+                               mini window, baseline companion agent
+demos/chat-demo/            ⭐ simple agentic chat app: tools, safety,
+                               memory, adapter slots, PySide shell
 CHANGELOG.md                what changed per format version
 ```
 
@@ -39,6 +41,9 @@ of it: `JROS/docs/JROS_APP_FRAMEWORK_PLAN.md`.
 
 ```bash
 cd demos/jros-demo          # JROS's shape — chat, avatar, supervisor
+../../.venv/bin/python main.py
+
+cd demos/chat-demo          # simple agentic chat app
 ../../.venv/bin/python main.py
 
 cd demos/app-demo           # the format, generic
@@ -69,6 +74,7 @@ Tests:
 .venv/bin/python -m pytest tests/ -q                  # conformance (24)
 cd demos/app-demo  && ../../.venv/bin/python -m pytest tests/ -q
 cd demos/jros-demo && ../../.venv/bin/python -m pytest tests/ -q
+cd demos/chat-demo && ../../.venv/bin/python -m pytest tests/ -q
 ```
 
 ## Make a new app
@@ -78,7 +84,9 @@ cd demos/jros-demo && ../../.venv/bin/python -m pytest tests/ -q
 2. Fill `jaeger.toml` (structure: nodes, surfaces, bus, event loop)
    and `config.yaml` (behavior knobs).
 3. Write nodes under `nodes/<category>/` (hardware / software / …),
-   surfaces under `surfaces/`.
+   surfaces under `surfaces/`. Keep reusable product logic in nodes,
+   `core/`, `agent/`, or pure services; surfaces are replaceable
+   toolkit shells.
 4. `python main.py`. Conformance tests must pass in your venv.
 
 Status (2026-06-12): format 0.1. Fused mode + thread/subprocess

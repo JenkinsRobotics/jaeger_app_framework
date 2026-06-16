@@ -33,7 +33,17 @@ from PySide6.QtWidgets import (
 )
 
 from app.surfaces import make_bus_bridge
-from core.messages import DisplayConfig, ModeCommand, ScriptCommand
+from core.demo_logic import (
+    available_modes,
+    brightness_config,
+    frame_status_text,
+    log_line_text,
+    mode_command,
+    node_table_cells,
+    run_script_command,
+    script_names,
+    stop_script_command,
+)
 
 _COLUMNS = ("id", "tier", "backend", "state", "uptime", "restarts",
             "health age")
@@ -117,23 +127,23 @@ class CompanionWindow(QMainWindow):
         lib_box = QGroupBox("Library (Mochi's modes + MochiScript)")
         lb = QVBoxLayout()
         modes = QHBoxLayout()
-        for mode in ("rainbow", "scanner", "pulse", "sparkle", "off"):
+        for mode in available_modes():
             btn = QPushButton(mode.capitalize())
             btn.clicked.connect(
                 lambda _=False, m=mode: self.ctx.bus.publish(
-                    ModeCommand(mode=m)))
+                    mode_command(m)))
             modes.addWidget(btn)
         lb.addLayout(modes)
         script_row = QHBoxLayout()
         script_row.addWidget(QLabel("Script:"))
         self.script_combo = QComboBox()
-        for path in sorted(_SCRIPTS_DIR.glob("*.mscript")):
-            self.script_combo.addItem(path.stem)
+        for name in script_names(_SCRIPTS_DIR):
+            self.script_combo.addItem(name)
         btn_run = QPushButton("Run")
         btn_run.clicked.connect(self._run_script)
         btn_stop = QPushButton("Stop")
         btn_stop.clicked.connect(
-            lambda: self.ctx.bus.publish(ScriptCommand(action="stop")))
+            lambda: self.ctx.bus.publish(stop_script_command()))
         script_row.addWidget(self.script_combo)
         script_row.addWidget(btn_run)
         script_row.addWidget(btn_stop)
@@ -144,8 +154,7 @@ class CompanionWindow(QMainWindow):
         self.brightness.setRange(5, 100)
         self.brightness.setValue(100)
         self.brightness.valueChanged.connect(
-            lambda v: self.ctx.bus.publish(
-                DisplayConfig(brightness=v / 100.0)))
+            lambda v: self.ctx.bus.publish(brightness_config(v)))
         bright_row.addWidget(self.brightness)
         lb.addLayout(bright_row)
         btn_mini = QPushButton("Open Mini Window")
@@ -159,7 +168,7 @@ class CompanionWindow(QMainWindow):
         # ── right: nodes + log ───────────────────────────────────
         right = QVBoxLayout()
         nodes_box = QGroupBox(
-            "Active nodes (llm ships enabled=false — Start it by hand)")
+            "Active nodes (agent baseline + renderer subprocess)")
         nb = QVBoxLayout()
         self.table = QTableWidget(0, len(_COLUMNS))
         self.table.setHorizontalHeaderLabels(_COLUMNS)
@@ -235,7 +244,7 @@ class CompanionWindow(QMainWindow):
     def _run_script(self) -> None:
         name = self.script_combo.currentText()
         if name:
-            self.ctx.bus.publish(ScriptCommand(action="run", name=name))
+            self.ctx.bus.publish(run_script_command(name))
 
     def _open_mini(self) -> None:
         mini = MiniWindow(self.ctx)
@@ -248,12 +257,7 @@ class CompanionWindow(QMainWindow):
         rows = self.ctx.supervisor.ls()
         self.table.setRowCount(len(rows))
         for r, row in enumerate(rows):
-            age = row["health_age_s"]
-            cells = (
-                row["id"], str(row["tier"]), row["backend"], row["state"],
-                f"{row['uptime_s']:.0f}s", str(row["restarts"]),
-                ("—" if age is None else f"{age:.1f}s"),
-            )
+            cells = node_table_cells(row)
             for c, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 if c == 3 and text != "running":
@@ -263,11 +267,9 @@ class CompanionWindow(QMainWindow):
     def _on_msg(self, msg: Any) -> None:
         if msg.topic == "/sense/frame":
             self.display.show_frame(msg)
-            self.lbl_frame.setText(
-                f"mode: {msg.mode} · frame {msg.seq}")
+            self.lbl_frame.setText(frame_status_text(msg))
         elif msg.topic == "/sys/log":
-            self.log_view.append(
-                f"[{msg.level}] [{msg.source}] {msg.line}")
+            self.log_view.append(log_line_text(msg))
 
     def close(self) -> bool:  # noqa: D102 — SurfaceManager teardown
         for mini in self._minis:

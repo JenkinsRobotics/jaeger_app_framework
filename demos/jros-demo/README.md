@@ -6,6 +6,16 @@ in miniature — working where it matters (the agent pipeline, the
 supervisor, memory, safety), an honest stub where a stand-in is
 enough (model adapters, the hardware toolbox).
 
+## GUI/core boundary
+
+JROS is the clearest version of the rule: the PySide surface in
+`surfaces/` is a shell over the agent, avatar, node table, tray, and
+logs. Durable app behavior lives outside the GUI: `core/memory.py`,
+`core/safety.py`, `core/models.py`, `agent/`, `nodes/`, and the typed
+bus contracts in `core/messages.py`. Replacing the surface with Swift
+should not move memory, safety checks, tool dispatch, or node behavior
+into the GUI layer.
+
 ## Run it
 
 (First time? Install from the repo root: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"` — see ../../README.md.)

@@ -35,7 +35,18 @@ from PySide6.QtWidgets import (
 )
 
 from app.surfaces import make_bus_bridge
-from core.messages import LedCommand, MotorCommand
+from core.demo_logic import (
+    led_command,
+    led_off_command,
+    log_line_text,
+    monitor_motor_text,
+    monitor_pulse_text,
+    motor_crash_command,
+    motor_jog_command,
+    motor_state_text,
+    motor_stop_command,
+    node_table_cells,
+)
 
 _COLUMNS = ("id", "tier", "backend", "state", "uptime", "restarts",
             "health age")
@@ -64,10 +75,9 @@ class MonitorWindow(QWidget):
 
     def _on_msg(self, msg: Any) -> None:
         if msg.topic == "/sense/pulse":
-            self.lbl_pulse.setText(f"pulse: {msg.value:.2f}")
+            self.lbl_pulse.setText(monitor_pulse_text(msg.value))
         elif msg.topic == "/sense/motor":
-            self.lbl_motor.setText(
-                f"motor: {msg.speed:+d} (pid {msg.pid})")
+            self.lbl_motor.setText(monitor_motor_text(msg))
 
 
 class MainWindow(QMainWindow):
@@ -111,7 +121,7 @@ class MainWindow(QMainWindow):
             "background-color: #b00020; color: white; font-weight: bold;"
             " padding: 6px;")
         self.btn_crash.clicked.connect(
-            lambda: self._publish(MotorCommand(cmd="crash")))
+            lambda: self._publish(motor_crash_command()))
         nb.addWidget(self.btn_crash)
         nodes_box.setLayout(nb)
         left.addWidget(nodes_box, 2)
@@ -156,12 +166,10 @@ class MainWindow(QMainWindow):
                              ("Blue", "#1e88e5")):
             btn = QPushButton(label)
             btn.clicked.connect(
-                lambda _=False, c=color: self._publish(
-                    LedCommand(color=c, pattern="solid")))
+                lambda _=False, c=color: self._publish(led_command(c)))
             led_btns.addWidget(btn)
         btn_off = QPushButton("Off")
-        btn_off.clicked.connect(
-            lambda: self._publish(LedCommand(pattern="off")))
+        btn_off.clicked.connect(lambda: self._publish(led_off_command()))
         led_btns.addWidget(btn_off)
         cb.addLayout(led_btns)
 
@@ -173,11 +181,9 @@ class MainWindow(QMainWindow):
         motor_btns = QHBoxLayout()
         btn_jog = QPushButton("Jog")
         btn_jog.clicked.connect(
-            lambda: self._publish(MotorCommand(
-                cmd="jog", speed=self.speed.value())))
+            lambda: self._publish(motor_jog_command(self.speed.value())))
         btn_stop = QPushButton("STOP")
-        btn_stop.clicked.connect(
-            lambda: self._publish(MotorCommand(cmd="stop")))
+        btn_stop.clicked.connect(lambda: self._publish(motor_stop_command()))
         motor_btns.addWidget(btn_jog)
         motor_btns.addWidget(btn_stop)
         cb.addLayout(motor_btns)
@@ -241,12 +247,7 @@ class MainWindow(QMainWindow):
         rows = self.ctx.supervisor.ls()
         self.table.setRowCount(len(rows))
         for r, row in enumerate(rows):
-            age = row["health_age_s"]
-            cells = (
-                row["id"], str(row["tier"]), row["backend"], row["state"],
-                f"{row['uptime_s']:.0f}s", str(row["restarts"]),
-                ("—" if age is None else f"{age:.1f}s"),
-            )
+            cells = node_table_cells(row)
             for c, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 if c == 3 and text not in ("running",):
@@ -259,12 +260,9 @@ class MainWindow(QMainWindow):
         elif msg.topic == "/sense/led":
             self._set_led(msg.color)
         elif msg.topic == "/sense/motor":
-            self.lbl_motor.setText(
-                f"Motor: speed {msg.speed:+d}  "
-                f"{'RUNNING ' + f'({msg.runtime_left_s:.1f}s left)' if msg.moving else 'idle'}"
-                f"   pid {msg.pid}")
+            self.lbl_motor.setText(motor_state_text(msg))
         elif msg.topic == "/sys/log":
-            self.log_view.append(f"[{msg.level}] [{msg.source}] {msg.line}")
+            self.log_view.append(log_line_text(msg))
 
     def _set_led(self, color: str) -> None:
         self.led_dot.setStyleSheet(

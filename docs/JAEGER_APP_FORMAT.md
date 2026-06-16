@@ -51,18 +51,21 @@ shell (≤1 GUI process per app)        core (the service)
 3. `load_config` — `config.yaml`, behavior knobs only.
 4. `build_bus` — backend per `[bus]`: `inproc` | `zmq` (XPUB/XSUB
    broker thread; required when any node is a subprocess).
-5. `start_nodes` — every node is registered with the supervisor;
+5. `init_core` — the optional `[core]` (§4a) is built on the **main
+   thread**, after the bus and before nodes/surfaces. Skipped when no
+   `[core]` is declared.
+6. `start_nodes` — every node is registered with the supervisor;
    enabled ones start in tier order. A disabled node (`enabled = false`)
    is registered but not started — it shows in the table as `off` and is
    startable by hand (the config-driven enable/disable model). Factories
    resolve lazily, at start, so a disabled or descriptive-only node never
    forces its factory to import at boot.
-6. `start_surfaces` — the one `main = true` surface owns the main
+7. `start_surfaces` — the one `main = true` surface owns the main
    thread/event loop (`qt` | `none` in 0.1).
-7. `run` — block on the event loop.
-8. `shutdown` — reverse order; signal-safe; atexit-registered;
-   **no orphans**: child PIDs are disk-registered at spawn, walked
-   with terminate→kill at teardown.
+8. `run` — block on the event loop.
+9. `shutdown` — reverse order; signal-safe; atexit-registered; the core
+   stops before the bus closes; **no orphans**: child PIDs are
+   disk-registered at spawn, walked with terminate→kill at teardown.
 
 ## 4. Node contract
 
@@ -92,6 +95,40 @@ split (the MochiNodeBase shape, formatted) — health gains
 that overruns resyncs the schedule to now — late frames are skipped,
 never burst-rendered to catch up; the rate degrades gracefully and
 `frames_rendered` counts actual renders.
+
+## 4a. Core (Tier-1 host)
+
+A heavy, identity-critical, **in-process core** — a local model / agent brain
+— is neither a node nor a surface. It's declared as the optional singleton
+`[core]` and built at the **init_core** boot phase (§3.5): on the OS **main
+thread**, after the bus, before nodes and surfaces.
+
+Why it's its own role:
+
+| not a… | because |
+|---|---|
+| thread node | inits on a worker thread → violates a GPU/Metal backend's main-thread init |
+| subprocess node | works, but loses in-process identity-core semantics (model-as-subprocess is a daemon) |
+| surface | logic must not live in the GUI (§7.1) |
+
+Contract (`app/core.py`): subclass **`Core`**; `__init__(bus)` **asserts the
+OS main thread** — constructing it off-main raises `CoreMainThreadError`,
+which is the proof it isn't a worker node. Override `setup()` (subscribe +
+spin up the core's **own** worker thread) and `stop()` (drain + cleanup; runs
+**before the bus closes**). It is identity-critical: **not supervised, no
+restart** — if it dies, the app is down.
+
+Three threads, kept distinct: **init** on the main thread (mandatory);
+**main-loop ownership** is the surface's (`exec()`, after init); **work**
+(generation) on the core's own worker thread, so the GUI never blocks.
+
+```toml
+[core]
+factory = "core.core:make_core"   # make_core(bus, config) -> Core
+config_key = "core"
+```
+
+Design rationale + the JROS reference implementation: `docs/TIER1_HOST_CORE.md`.
 
 ## 5. Supervisor
 
@@ -132,6 +169,29 @@ bus→Qt hop is the BusBridge (bus callback → Qt signal). Tray is a
 standard surface kind. Global-hotkey popup and autostart
 (LaunchAgent) are format features not yet in the reference
 (`(planned)` — macOS-first).
+
+### 7.1 Logic/surface boundary
+
+Surface code is replaceable. App logic is not. A PySide6 surface today
+must be portable to Swift, TUI, web, or another shell tomorrow without
+reimplementing the product's rules. Therefore:
+
+- Domain logic lives in nodes, `core/`, `agent/`, service modules,
+  message schemas, and pure functions.
+- Surfaces render state, collect user intent, and translate that intent
+  into typed bus messages or narrow service calls.
+- Toolkit-specific code is allowed only at the edge: widgets, view
+  models, signal/slot bridges, timers, menus, tray objects, keyboard
+  shortcuts, and lifecycle glue.
+- A surface must not be the only implementation of catalog rules,
+  command parsing, hardware policy, renderer behavior, persistence
+  semantics, scheduling, trigger evaluation, or LLM/tool decisions.
+- If behavior would need to be copied when replacing PySide6 with
+  Swift, it belongs outside the surface before the feature is done.
+
+Allowed exceptions are thin adapters such as `BusBridge`: they may use
+a toolkit type to cross thread/event-loop boundaries, but they should
+not decide app behavior.
 
 ## 8. Conformance
 

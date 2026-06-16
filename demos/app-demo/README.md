@@ -12,6 +12,15 @@ supervised with systemd-style restart policy — built entirely from
 `jaeger.toml` + `config.yaml` + `nodes/` + `surfaces/` on the chassis
 copy in `app/`.
 
+## GUI/core boundary
+
+The PySide files in `surfaces/` are shell code: widgets, event wiring,
+dialogs, and rendering only. Toolkit-neutral behavior lives in `core/`:
+`core/messages.py` defines the bus contract, and `core/demo_logic.py`
+builds LED/motor commands plus plain string/table formatting. If this
+demo were rebuilt in Swift, `surfaces/` would change; `core/`, `nodes/`,
+`jaeger.toml`, and the chassis contract should not.
+
 ## The pattern, walked
 
 1. Launch — main window opens AND tray icon appears in the menu bar

@@ -1,5 +1,6 @@
-"""Mochi's agent side. Real Mochi: ``agent/llm/`` — an OPTIONAL peer
-plugin, not an identity (contrast with JROS, where the agent is
-tier 1, restart=never). Mochi's plugins are all peers; the format
-expresses that as an ordinary tier-3 node shipped ``enabled = false``
-in the manifest."""
+"""Mochi's agent side.
+
+Mochi uses the JROS agent shape as a baseline: a tier-1 loop owns
+chat/persona/tool flow and publishes typed emotion intents. Model-specific
+code belongs in adapters, not in the node wrapper or GUI.
+"""

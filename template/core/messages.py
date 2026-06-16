@@ -42,10 +42,27 @@ class DeviceState:
     topic: str = "/sense/device"
 
 
+@dataclass
+class Command:
+    """Operator → the Tier-1 core (the input seam — a chat line, a request).
+    The template's ``[core]`` echoes these to Result on its worker thread."""
+    text: str = ""
+    topic: str = "/act/command"
+
+
+@dataclass
+class Result:
+    """Core → surfaces. Only the core publishes this."""
+    text: str = ""
+    topic: str = "/sense/result"
+
+
 MESSAGES = MessageRegistry()
 MESSAGES.register_all([
     Reading, DeviceCommand, DeviceState,
+    Command, Result,
     NodeHealth, LogLine,
 ])
 
-__all__ = ["MESSAGES", "Reading", "DeviceCommand", "DeviceState"]
+__all__ = ["MESSAGES", "Reading", "DeviceCommand", "DeviceState",
+           "Command", "Result"]

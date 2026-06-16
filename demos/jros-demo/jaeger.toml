@@ -20,15 +20,12 @@ backend = "zmq"
 xsub = "tcp://127.0.0.1:7783"   # distinct ports — both demos can run
 xpub = "tcp://127.0.0.1:7784"   # at once
 
-# ── Tier 1: the agentic agent — A NODE LIKE EVERYTHING ELSE, but
-#    tier 1 and restart=never (identity is not respawnable) ─────────
+# ── Tier 1: the agent — the CORE. Built on the main thread, after the bus
+#    and BEFORE nodes/surfaces; identity-critical — not supervised, not
+#    restartable (crash it and it's gone). The format's host/core role. ──
 
-[[node]]
-id = "agent"
-tier = 1
-backend = "thread"
-factory = "agent.loop.agent:make_node"
-restart = "never"
+[core]
+factory = "agent.loop.agent:make_core"
 config_key = "agent"
 
 # ── Tier 3: nodes/<category>/ — the ROS 2-inspired tree ────────────

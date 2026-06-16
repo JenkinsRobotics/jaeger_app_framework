@@ -69,6 +69,17 @@ advances a deadline schedule; if a frame overruns, the schedule
 resyncs to "now" — late frames are skipped, the rate degrades
 gracefully, `frames_rendered` counts what actually rendered.
 
+## Surfaces are replaceable shells
+
+The format deliberately keeps product logic out of GUI code. A
+PySide6 surface is one presentation of the app, not the app itself;
+a future Swift, TUI, web, or embedded panel should reuse the same
+nodes, `core/` services, message contracts, command parsers, and
+persistence semantics. Surface modules may own widgets, view models,
+menus, tray objects, Qt signals, timers, and lifecycle glue. They
+should not be the only place where catalog rules, renderer policy,
+trigger evaluation, hardware behavior, or LLM/tool decisions exist.
+
 ## BusBridge survives Qt teardown
 
 During quit, nodes publish their final states after Qt has deleted

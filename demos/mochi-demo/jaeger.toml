@@ -1,9 +1,8 @@
 # Mochi Demo — Mochi's shape on the app format.
 # Mochi's defining patterns, formatted: the renderer as a
 # crash-isolated SUBPROCESS (Mochi spawns every plugin), and
-# config-driven enable/disable (the llm peer ships enabled=false —
-# it appears in the node table as "off" and can be started by hand,
-# exactly Mochi's plugins: enabled: flag made supervisable).
+# a baseline agent loop that can direct animation through typed
+# emotion intents.
 
 [app]
 name = "mochi-demo"
@@ -29,14 +28,11 @@ module = "nodes.software.animation"   # process, crash-isolated
 restart = "on_failure"
 config_key = "animation"
 
-[[node]]
-id = "llm"
-tier = 3
-backend = "thread"
-factory = "agent.llm.node:make_node"
-restart = "on_failure"
-enabled = false                 # Mochi's enabled: false — visible in
-config_key = "llm"              # the table as "off", startable by hand
+# Tier 1: the agent — the CORE (main-thread init, identity-critical, not
+# supervised). The format's host/core role.
+[core]
+factory = "agent.loop.agent:make_core"
+config_key = "agent"
 
 [[surface]]
 id = "companion"

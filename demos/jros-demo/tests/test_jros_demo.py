@@ -38,8 +38,8 @@ def test_agent_pipeline_safety_memory_and_crash_restart(monkeypatch, tmp_path):
     app.config.setdefault("agent", {})["thinking_delay_s"] = 0.05
     app.boot()
     # Point the booted agent's memory at a temp file (state-of-record
-    # stays in tier 1 — we just don't pollute the demo's .run/).
-    agent = app.supervisor._get("agent")._node
+    # stays in the tier-1 core — we just don't pollute the demo's .run/).
+    agent = app.core
     from core.memory import Memory
     agent.memory = Memory(tmp_path / "memory.jsonl")
     try:
@@ -51,10 +51,12 @@ def test_agent_pipeline_safety_memory_and_crash_restart(monkeypatch, tmp_path):
         app.bus.subscribe("/sense/agent_state",
                           lambda m: states.append(m.state))
 
-        # Tier-1 + tier-3 all up; agent never restarts by policy.
+        # The Tier-1 core booted; the tier-3 nodes are all up. The core is
+        # NOT a supervised node — identity isn't respawnable.
+        assert app.core is not None
+        assert "agent" not in {r["id"] for r in app.supervisor.ls()}
         assert _wait_for(lambda: all(
             r["state"] == "running" for r in app.supervisor.ls()))
-        assert app.supervisor.diagnose("agent")["restart_policy"] == "never"
 
         # Chat → tool → bus → led node.
         app.bus.publish(ChatMessage(text="led red"))

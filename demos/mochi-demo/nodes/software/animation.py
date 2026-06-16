@@ -23,7 +23,13 @@ import time
 from typing import Any
 
 from app.node import FrameNode
-from core.messages import DisplayConfig, Frame, ModeCommand, ScriptCommand
+from core.messages import (
+    DisplayConfig,
+    EmotionCommand,
+    Frame,
+    ModeCommand,
+    ScriptCommand,
+)
 
 _SCRIPTS_DIR = pathlib.Path(__file__).parent.parent.parent / "scripts"
 
@@ -63,6 +69,7 @@ class AnimationNode(FrameNode):
         self.bus.subscribe("/act/mode", self._on_mode)
         self.bus.subscribe("/act/script", self._on_script)
         self.bus.subscribe("/act/display", self._on_display)
+        self.bus.subscribe("/act/emotion", self._on_emotion)
 
     def _on_mode(self, msg: ModeCommand) -> None:
         self.mode = msg.mode
@@ -71,6 +78,27 @@ class AnimationNode(FrameNode):
 
     def _on_display(self, msg: DisplayConfig) -> None:
         self.brightness = max(0.0, min(1.0, float(msg.brightness)))
+
+    def _on_emotion(self, msg: EmotionCommand) -> None:
+        self._script_name = ""
+        self.brightness = max(0.0, min(1.0, float(msg.intensity)))
+        if msg.emotion == "happy":
+            self.mode = "sparkle"
+            self.pulse_color = "#ffd54f"
+        elif msg.emotion == "sad":
+            self.mode = "pulse"
+            self.pulse_color = "#42a5f5"
+        elif msg.emotion == "angry":
+            self.mode = "scanner"
+            self.pulse_color = "#e53935"
+        elif msg.emotion == "curious":
+            self.mode = "rainbow"
+            self.pulse_color = "#ab47bc"
+        elif msg.emotion == "off":
+            self.mode = "off"
+        else:
+            self.mode = "pulse"
+            self.pulse_color = "#66bb6a"
 
     def _on_script(self, msg: ScriptCommand) -> None:
         if msg.action == "stop":
