@@ -64,10 +64,14 @@ class JaegerApp:
         *,
         registry: MessageRegistry | None = None,
     ) -> None:
-        self.root = pathlib.Path(manifest_path)
-        if self.root.is_file():
-            self.root = self.root.parent
-        self.spec: AppSpec = load_manifest(self.root)
+        # A file path is honored verbatim (an app may carry more than one
+        # manifest — e.g. jaeger.sim.toml, jaeger.windowed.toml); a dir
+        # path resolves to its default jaeger.toml. ``root`` is always the
+        # containing directory (config + .run/ slot live there).
+        manifest_path = pathlib.Path(manifest_path)
+        self.root = (manifest_path.parent if manifest_path.is_file()
+                     else manifest_path)
+        self.spec: AppSpec = load_manifest(manifest_path)
         self.registry = registry or MessageRegistry()
         self.config: dict[str, Any] = {}
         self.bus: Bus | None = None
