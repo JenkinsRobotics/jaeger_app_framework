@@ -99,7 +99,7 @@ the plan but reserved — they land in a future format version.
 
 Did this project help you? Consider supporting!
 
-Consider Subscribing: https://bit.ly/2DgZyuq <br>
+Consider Subscribing: https://www.youtube.com/@Jenkins_Robotics <br>
 Patreon ➔ https://www.patreon.com/JenkinsRobotics <br>
 Venmo ➔ https://venmo.com/u/JenkinsRobotics <br>
 
